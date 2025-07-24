@@ -1,17 +1,24 @@
 import React from 'react';
+import { Image, StyleSheet } from 'react-native';
 
 export default function Avatar({ size = 'large' }) {
-  const avatarSize = size === 'small' ? 50 : 120;
+  // Increased size values
+  const avatarSize = size === 'small' ? 100 : 180;
+
   return (
-    <img
-      src="/avatar-placeholder.png"
-      alt="Avatar"
-      style={{
-        width: avatarSize,
-        height: avatarSize,
-        borderRadius: '50%',
-        objectFit: 'cover',
-      }}
+    <Image
+      source={require('../assets/avatars/avatar-sportsman.png')}
+      style={[
+        styles.avatar,
+        { width: avatarSize, height: avatarSize },
+      ]}
+      resizeMode="cover"
     />
   );
 }
+
+const styles = StyleSheet.create({
+  avatar: {
+    borderRadius: 999, // Circular
+  },
+});
