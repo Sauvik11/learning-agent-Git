@@ -4,6 +4,7 @@ from utils.chunker import split_into_chunks
 from utils.vector_store import create_vector_store
 from utils.tts import text_to_speech
 from dotenv import load_dotenv
+from flask_cors import CORS 
 import os
 
 load_dotenv()  # Loads variables from .env into environment
@@ -11,7 +12,7 @@ load_dotenv()  # Loads variables from .env into environment
 openai_api_key = os.environ.get("OPENAI_API_KEY")
 
 app = Flask(__name__)
-
+CORS(app)
 AUDIO_FOLDER = "audio"
 
 @app.route("/course/bytes", methods=["GET"])
