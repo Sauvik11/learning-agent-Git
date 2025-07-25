@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Avatar from '../components/Avatar';
 import MessageBubble from '../components/MessageBubble';
-import '../styles/ClassroomScreen.css';
+import OnboardingDemo from '../components/demo/OnboardingDemo';
 
-export default function ClassroomScreen() {
+export default function ClassroomScreen({ userProfile }) {
   const [messages, setMessages] = useState([]);
   const [bytes, setBytes] = useState([]);
   const [currentByteIndex, setCurrentByteIndex] = useState(0);

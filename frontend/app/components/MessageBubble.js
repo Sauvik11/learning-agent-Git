@@ -1,5 +1,4 @@
 import React from 'react';
-import '../styles/MessageBubble.css'; // If you're using custom styles
 
 export default function MessageBubble({ type, text }) {
   const isUser = type === 'user';
