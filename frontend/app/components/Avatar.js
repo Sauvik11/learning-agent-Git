@@ -3,7 +3,7 @@ import { Image, StyleSheet } from 'react-native';
 
 export default function Avatar({ size = 'large' }) {
   // Increased size values
-  const avatarSize = size === 'small' ? 100 : 180;
+  const avatarSize = size === 'small' ? 220 : 300;
 
   return (
     <Image

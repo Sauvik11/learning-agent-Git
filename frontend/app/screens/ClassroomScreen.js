@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Avatar from '../components/Avatar';
 import MessageBubble from '../components/MessageBubble';
 import '../styles/ClassroomScreen.css';
@@ -11,7 +11,6 @@ export default function ClassroomScreen() {
   const [input, setInput] = useState('');
   const [audioInstance, setAudioInstance] = useState(null);
   const [hasInteracted, setHasInteracted] = useState(false);
-
 
   // Fetch byte data from backend
   useEffect(() => {
@@ -29,7 +28,7 @@ export default function ClassroomScreen() {
   }, []);
 
   // Play bytes sequentially
-   useEffect(() => {
+  useEffect(() => {
     if (
       hasInteracted &&
       bytes.length > 0 &&
@@ -37,7 +36,18 @@ export default function ClassroomScreen() {
       !isPlaying
     ) {
       const currentByte = bytes[currentByteIndex];
-      setMessages((prev) => [...prev, { type: 'agent', text: currentByte.content }]);
+      const lines = currentByte.content.split('\n').filter(line => line.trim() !== '');
+      let lineIndex = -1;
+
+      const revealLines = () => {
+        if (lineIndex < lines.length) {
+          setMessages(prev => [...prev, { type: 'agent', text: lines[lineIndex] }]);
+          lineIndex++;
+          setTimeout(revealLines, 4500); // Adjust timing (ms) as needed
+        }
+      };
+
+      revealLines();
       setIsPlaying(true);
 
       const audio = new Audio(`http://127.0.0.1:5000${currentByte.audio_url}`);
@@ -55,6 +65,14 @@ export default function ClassroomScreen() {
     }
   }, [bytes, currentByteIndex, isPlaying, hasInteracted]);
 
+  const textareaRef = useRef(null);
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.scrollTop = textareaRef.current.scrollHeight;
+    }
+  }, [messages]);
+
   const handleUserInteraction = () => {
     setHasInteracted(true);
   };
@@ -71,17 +89,45 @@ export default function ClassroomScreen() {
       {/* Topic Header */}
       <div className="topic-header">📘 Interactive Lesson</div>
 
-      {/* Main Avatar or Media */}
-      <div className="main-area">
-        <div className="media-container">
-          {/* For now, no media. Show full avatar */}
-          <div className="center-avatar">
-            <Avatar />
+      {/* Main Content Area */}
+      <div className="video-container">
+        <div className="avatar-container">
+          <Avatar size="small" />
+        </div>
+        <div className="subtitle-box">
+          {messages.length > 0 && (
+            <MessageBubble
+              message={messages[messages.length - 1].text}
+              isUser={messages[messages.length - 1].type === 'user'}
+            />
+          )}
+        </div>
+      </div>
+
+      {/* Bottom Chat Container */}
+      <div className="bottom-chat-container">
+        <textarea
+          ref={textareaRef}
+          className="chat-history"
+          value={messages.map((msg) => (msg.type === 'agent' ? msg.text : `👤 ${msg.text}`)).join('\n')}
+          readOnly
+        />
+        <div className="chat-input-area">
+          <div className="input-container">
+            <input
+              type="text"
+              value={input}
+              placeholder="Type your answer..."
+              onChange={(e) => setInput(e.target.value)}
+            />
+            <button onClick={handleSubmit}>✈️</button>
           </div>
         </div>
       </div>
-  {!hasInteracted && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50">
+
+      {/* Start Lesson Button */}
+      {!hasInteracted && (
+        <div className="start-lesson-overlay">
           <button
             onClick={handleUserInteraction}
             className="px-6 py-3 text-white bg-indigo-600 rounded-lg text-xl shadow-lg hover:bg-indigo-700"
@@ -90,23 +136,6 @@ export default function ClassroomScreen() {
           </button>
         </div>
       )}
-      {/* Chat Feed */}
-      <div className="chat-area">
-        {messages.map((msg, idx) => (
-          <MessageBubble key={idx} type={msg.type} text={msg.text} />
-        ))}
-      </div>
-
-      {/* Input Field */}
-      <div className="input-area">
-        <input
-          type="text"
-          value={input}
-          placeholder="Type your answer..."
-          onChange={(e) => setInput(e.target.value)}
-        />
-        <button onClick={handleSubmit}>Send</button>
-      </div>
     </div>
   );
 }
