@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, SafeAreaView } from 'react-native';
 import storage from '../../utils/storage';
+import { colors, typography, spacing, borderRadius, shadows, gradients } from '../../styles/designTokens';
 
 const modules = [
   {
@@ -37,7 +38,7 @@ const modules = [
   }
 ];
 
-export default function DashboardScreen({ navigation }) {
+export default function DashboardScreen({ onNavigateToClassroom }) {
   const [userProfile, setUserProfile] = useState(null);
 
   useEffect(() => {
@@ -56,8 +57,11 @@ export default function DashboardScreen({ navigation }) {
   };
 
   const handleModulePress = (module) => {
-    // Navigate to module details
+    // Navigate to classroom screen
     console.log('Opening module:', module.title);
+    if (onNavigateToClassroom) {
+      onNavigateToClassroom();
+    }
   };
 
   return (
@@ -157,145 +161,133 @@ export default function DashboardScreen({ navigation }) {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.background.secondary,
   },
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.background.secondary,
   },
   header: {
-    backgroundColor: '#ffffff',
-    paddingTop: 60,
-    paddingHorizontal: 24,
-    paddingBottom: 24,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    backgroundColor: colors.background.primary,
+    paddingTop: spacing['6xl'],
+    paddingHorizontal: spacing['2xl'],
+    paddingBottom: spacing['2xl'],
+    borderBottomLeftRadius: borderRadius['2xl'],
+    borderBottomRightRadius: borderRadius['2xl'],
+    ...shadows.md,
   },
   profileSection: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: spacing.lg,
   },
   profileImage: {
     width: 50,
     height: 50,
-    borderRadius: 25,
-    marginRight: 12,
+    borderRadius: borderRadius.full,
+    marginRight: spacing.md,
   },
   profileInfo: {
     flex: 1,
   },
   welcomeText: {
-    fontSize: 14,
-    color: '#6b7280',
-    marginBottom: 2,
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+    marginBottom: spacing.xs / 2,
   },
   userName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1f2937',
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
   },
   tutorType: {
-    fontSize: 12,
-    color: '#4ECDC4',
-    fontWeight: '500',
-    marginTop: 2,
+    fontSize: typography.fontSize.xs,
+    color: colors.primary[500],
+    fontWeight: typography.fontWeight.medium,
+    marginTop: spacing.xs / 2,
   },
   dashboardTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#1f2937',
+    fontSize: typography.fontSize['3xl'],
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
     textAlign: 'center',
   },
   section: {
-    padding: 24,
+    padding: spacing['2xl'],
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1f2937',
-    marginBottom: 16,
+    fontSize: typography.fontSize.xl,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    marginBottom: spacing.lg,
   },
   moduleCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    backgroundColor: colors.background.primary,
+    borderRadius: borderRadius.xl,
+    marginBottom: spacing.lg,
+    ...shadows.md,
     overflow: 'hidden',
   },
   moduleImage: {
     width: '100%',
     height: 120,
-    backgroundColor: '#f3f4f6',
+    backgroundColor: colors.background.tertiary,
   },
   moduleContent: {
-    padding: 16,
+    padding: spacing.lg,
   },
   moduleTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1f2937',
-    marginBottom: 4,
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    marginBottom: spacing.xs,
   },
   moduleCredits: {
-    fontSize: 14,
-    color: '#6b7280',
-    marginBottom: 12,
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+    marginBottom: spacing.md,
   },
   progressContainer: {
-    gap: 8,
+    gap: spacing.sm,
   },
   progressBar: {
     height: 6,
-    backgroundColor: '#e5e7eb',
-    borderRadius: 3,
+    backgroundColor: colors.border.light,
+    borderRadius: borderRadius.sm,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: borderRadius.sm,
   },
   progressText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#374151',
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.secondary,
   },
   achievementsContainer: {
     flexDirection: 'row',
-    gap: 16,
+    gap: spacing.lg,
   },
   achievementCard: {
     flex: 1,
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    padding: 20,
+    backgroundColor: colors.background.primary,
+    borderRadius: borderRadius.xl,
+    padding: spacing.xl,
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    ...shadows.md,
   },
   achievementIcon: {
     width: 60,
     height: 60,
-    borderRadius: 30,
-    backgroundColor: '#f0f9ff',
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.primary[50],
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.md,
   },
   achievementEmoji: {
-    fontSize: 24,
+    fontSize: typography.fontSize['2xl'],
   },
   achievementLabel: {
     fontSize: 14,

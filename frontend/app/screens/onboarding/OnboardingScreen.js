@@ -6,6 +6,7 @@ import LearningStyleQuestionnaireStep from './steps/LearningStyleQuestionnaireSt
 import WelcomeStep from './steps/WelcomeStep';
 import StackNavigator from '../../navigation/StackNavigator';
 import ProgressIndicator from '../../components/onboarding/ProgressIndicator';
+import { colors, spacing } from '../../styles/designTokens';
 
 export default function OnboardingScreen({ onComplete }) {
   const [userData, setUserData] = useState({
@@ -77,19 +78,19 @@ export default function OnboardingScreen({ onComplete }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.background.secondary,
   },
   scrollContainer: {
     flex: 1,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: 20,
+    paddingBottom: spacing.xl,
   },
   stepContainer: {
     flex: 1,
-    paddingHorizontal: 20,
-    paddingVertical: 20,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xl,
     maxWidth: 600,
     alignSelf: 'center',
     width: '100%',
