@@ -1,5 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
+import { colors, typography, spacing, borderRadius, shadows } from '../../styles/designTokens';
 
 export default function Button({
   title,
@@ -81,7 +82,7 @@ export default function Button({
 
 const styles = StyleSheet.create({
   button: {
-    borderRadius: 12,
+    borderRadius: borderRadius.lg,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -89,65 +90,61 @@ const styles = StyleSheet.create({
 
   // Sizes
   small: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     minHeight: 36,
   },
   medium: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
     minHeight: 48,
   },
   large: {
-    paddingHorizontal: 20,
-    paddingVertical: 16,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.lg,
     minHeight: 56,
   },
 
   // Variants
   primary: {
-    backgroundColor: '#4ECDC4',
-    shadowColor: '#4ECDC4',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
+    backgroundColor: colors.primary[500],
+    ...shadows.sm,
   },
   secondary: {
-    backgroundColor: '#f3f4f6',
+    backgroundColor: colors.background.tertiary,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: colors.border.light,
   },
   outline: {
     backgroundColor: 'transparent',
     borderWidth: 2,
-    borderColor: '#4ECDC4',
+    borderColor: colors.primary[500],
   },
 
   // Text styles
   text: {
-    fontWeight: '600',
+    fontWeight: typography.fontWeight.semibold,
     textAlign: 'center',
   },
   smallText: {
-    fontSize: 14,
+    fontSize: typography.fontSize.sm,
   },
   mediumText: {
-    fontSize: 16,
+    fontSize: typography.fontSize.base,
   },
   largeText: {
-    fontSize: 18,
+    fontSize: typography.fontSize.lg,
   },
 
   // Text colors
   primaryText: {
-    color: '#ffffff',
+    color: colors.text.inverse,
   },
   secondaryText: {
-    color: '#374151',
+    color: colors.text.primary,
   },
   outlineText: {
-    color: '#4ECDC4',
+    color: colors.primary[500],
   },
 
   // Disabled states

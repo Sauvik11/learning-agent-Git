@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { colors, typography, spacing, borderRadius, shadows } from '../../styles/designTokens';
 
 const modules = [
   {
@@ -40,9 +41,12 @@ const modules = [
   }
 ];
 
-export default function ModulesScreen() {
+export default function ModulesScreen({ onNavigateToClassroom }) {
   const handleModulePress = (module) => {
     console.log('Opening module:', module.title);
+    if (onNavigateToClassroom) {
+      onNavigateToClassroom();
+    }
   };
 
   return (
@@ -54,13 +58,13 @@ export default function ModulesScreen() {
 
       <View style={styles.modulesContainer}>
         {modules.map((module) => (
-          <TouchableOpacity 
-            key={module.id} 
+          <TouchableOpacity
+            key={module.id}
             style={styles.moduleCard}
             onPress={() => handleModulePress(module)}
             activeOpacity={0.8}
           >
-            <Image 
+            <Image
               source={{ uri: module.image }}
               style={styles.moduleImage}
             />
@@ -68,14 +72,14 @@ export default function ModulesScreen() {
               <Text style={styles.moduleTitle}>{module.title}</Text>
               <Text style={styles.moduleDescription}>{module.description}</Text>
               <Text style={styles.moduleCredits}>{module.credits} credits</Text>
-              
+
               <View style={styles.progressContainer}>
                 <View style={styles.progressBar}>
-                  <View 
+                  <View
                     style={[
-                      styles.progressFill, 
+                      styles.progressFill,
                       { width: `${module.progress}%`, backgroundColor: module.color }
-                    ]} 
+                    ]}
                   />
                 </View>
                 <Text style={styles.progressText}>{module.progress}% Complete</Text>
@@ -93,84 +97,76 @@ export default function ModulesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.background.secondary,
   },
   header: {
-    backgroundColor: '#ffffff',
-    paddingTop: 60,
-    paddingHorizontal: 24,
-    paddingBottom: 24,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    backgroundColor: colors.background.primary,
+    paddingTop: spacing['6xl'],
+    paddingHorizontal: spacing['2xl'],
+    paddingBottom: spacing['2xl'],
+    borderBottomLeftRadius: borderRadius['2xl'],
+    borderBottomRightRadius: borderRadius['2xl'],
+    ...shadows.md,
   },
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#1f2937',
+    fontSize: typography.fontSize['3xl'],
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#6b7280',
+    fontSize: typography.fontSize.base,
+    color: colors.text.secondary,
     textAlign: 'center',
   },
   modulesContainer: {
-    padding: 24,
+    padding: spacing['2xl'],
   },
   moduleCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    backgroundColor: colors.background.primary,
+    borderRadius: borderRadius.xl,
+    marginBottom: spacing.lg,
+    ...shadows.md,
     overflow: 'hidden',
   },
   moduleImage: {
     width: '100%',
     height: 120,
-    backgroundColor: '#f3f4f6',
+    backgroundColor: colors.background.tertiary,
   },
   moduleContent: {
-    padding: 16,
+    padding: spacing.lg,
   },
   moduleTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1f2937',
-    marginBottom: 8,
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    marginBottom: spacing.sm,
   },
   moduleDescription: {
-    fontSize: 14,
-    color: '#6b7280',
-    marginBottom: 8,
-    lineHeight: 20,
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+    marginBottom: spacing.sm,
+    lineHeight: typography.lineHeight.normal * typography.fontSize.sm,
   },
   moduleCredits: {
-    fontSize: 14,
-    color: '#6b7280',
-    marginBottom: 12,
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+    marginBottom: spacing.md,
   },
   progressContainer: {
-    gap: 8,
+    gap: spacing.sm,
   },
   progressBar: {
     height: 6,
-    backgroundColor: '#e5e7eb',
-    borderRadius: 3,
+    backgroundColor: colors.border.light,
+    borderRadius: borderRadius.sm,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: borderRadius.sm,
   },
   progressText: {
     fontSize: 12,

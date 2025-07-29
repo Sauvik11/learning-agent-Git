@@ -5,6 +5,7 @@ import storage from './app/utils/storage';
 import OnboardingScreen from './app/screens/onboarding/OnboardingScreen';
 import DashboardScreen from './app/screens/dashboard/DashboardScreen';
 import ModulesScreen from './app/screens/modules/ModulesScreen';
+import ClassroomScreen from './app/screens/ClassroomScreen';
 import ProfileScreen from './app/screens/profile/ProfileScreen';
 import BottomNavigation from './app/components/navigation/BottomNavigation';
 
@@ -68,13 +69,15 @@ export default function App() {
   const renderActiveScreen = () => {
     switch (activeTab) {
       case 'dashboard':
-        return <DashboardScreen userProfile={userProfile} />;
+        return <DashboardScreen userProfile={userProfile} onNavigateToClassroom={() => setActiveTab('classroom')} />;
       case 'modules':
-        return <ModulesScreen />;
+        return <ModulesScreen onNavigateToClassroom={() => setActiveTab('classroom')} />;
+      case 'classroom':
+        return <ClassroomScreen userProfile={userProfile} />;
       case 'profile':
         return <ProfileScreen onResetOnboarding={handleResetOnboarding} />;
       default:
-        return <DashboardScreen userProfile={userProfile} />;
+        return <DashboardScreen userProfile={userProfile} onNavigateToClassroom={() => setActiveTab('classroom')} />;
     }
   };
 

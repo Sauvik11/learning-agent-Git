@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { colors, typography, spacing, shadows } from '../../styles/designTokens';
 
 const tabs = [
   {
@@ -11,6 +12,11 @@ const tabs = [
     id: 'modules',
     label: 'Modules',
     icon: '📚',
+  },
+  {
+    id: 'classroom',
+    label: 'Classroom',
+    icon: '🎓',
   },
   {
     id: 'profile',
@@ -53,44 +59,40 @@ export default function BottomNavigation({ activeTab = 'dashboard', onTabPress }
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    backgroundColor: '#ffffff',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    backgroundColor: colors.background.primary,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: '#e5e7eb',
+    borderTopColor: colors.border.light,
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 10,
+    ...shadows.lg,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: spacing.sm,
   },
   activeTab: {
     // Active tab styling handled by text colors
   },
   tabIcon: {
     fontSize: 20,
-    marginBottom: 4,
+    marginBottom: spacing.xs,
     opacity: 0.6,
   },
   activeTabIcon: {
     opacity: 1,
   },
   tabLabel: {
-    fontSize: 12,
-    color: '#6b7280',
-    fontWeight: '500',
+    fontSize: typography.fontSize.xs,
+    color: colors.text.secondary,
+    fontWeight: typography.fontWeight.medium,
   },
   activeTabLabel: {
-    color: '#4ECDC4',
-    fontWeight: '600',
+    color: colors.primary[500],
+    fontWeight: typography.fontWeight.semibold,
   },
 });
