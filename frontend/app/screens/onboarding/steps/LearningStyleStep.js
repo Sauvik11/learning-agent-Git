@@ -58,7 +58,7 @@ export default function LearningStyleStep({ userData, onNext, onBack, canGoBack 
           What's Your Learning Style?
         </Text>
         <Text style={styles.subtitle} className="step-subtitle">
-          Help us personalize your learning experience
+          Step 3 of 3 - Choose how you learn best
         </Text>
       </View>
 
@@ -87,7 +87,7 @@ export default function LearningStyleStep({ userData, onNext, onBack, canGoBack 
           />
         )}
         <Button
-          title="Continue"
+          title="Complete Setup"
           onPress={handleContinue}
           disabled={!selectedStyle}
           style={styles.continueButton}

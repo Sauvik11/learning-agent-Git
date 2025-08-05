@@ -15,6 +15,7 @@ import { colors, typography, spacing, borderRadius, shadows } from '../../styles
 import Button from '../../components/common/Button';
 import ArdenLogo from '../../components/common/ArdenLogo';
 import authService from '../../services/authService';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 
 export default function LoginScreen({ onLoginSuccess, onNavigateToSignup }) {
   const [formData, setFormData] = useState({
@@ -118,7 +119,7 @@ export default function LoginScreen({ onLoginSuccess, onNavigateToSignup }) {
             {/* Username/Email Input */}
             <View style={styles.inputContainer}>
               <View style={styles.inputWrapper}>
-                <Text style={styles.inputIcon}>👤</Text>
+                <Icon name="person" size={20} color={colors.text.tertiary} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.input, errors.email && styles.inputError]}
                   placeholder="Username"
@@ -136,7 +137,7 @@ export default function LoginScreen({ onLoginSuccess, onNavigateToSignup }) {
             {/* Password Input */}
             <View style={styles.inputContainer}>
               <View style={styles.inputWrapper}>
-                <Text style={styles.inputIcon}>🔒</Text>
+                <Icon name="lock" size={20} color={colors.text.tertiary} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.input, errors.password && styles.inputError]}
                   placeholder="Password"
@@ -157,7 +158,9 @@ export default function LoginScreen({ onLoginSuccess, onNavigateToSignup }) {
               onPress={() => setRememberMe(!rememberMe)}
             >
               <View style={[styles.checkbox, rememberMe && styles.checkboxChecked]}>
-                {rememberMe && <Text style={styles.checkmark}>✓</Text>}
+                {rememberMe && (
+                  <Icon name="check" size={14} color={colors.text.inverse} />
+                )}
               </View>
               <Text style={styles.checkboxLabel}>Keep me Signed in</Text>
             </TouchableOpacity>
@@ -180,20 +183,20 @@ export default function LoginScreen({ onLoginSuccess, onNavigateToSignup }) {
 
             {/* Social Login Buttons */}
             <View style={styles.socialContainer}>
-              <Button
-                title="Continue with Google"
+              <TouchableOpacity
+                style={[styles.socialButton, styles.googleButton]}
                 onPress={() => handleSocialLogin('google')}
-                variant="secondary"
-                style={styles.socialButton}
-                size="large"
-              />
-              <Button
-                title="Continue with Facebook"
+              >
+                <Icon name="google" size={20} color="#4285F4" style={styles.socialIcon} />
+                <Text style={styles.socialButtonText}>Continue with Google</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.socialButton, styles.facebookButton]}
                 onPress={() => handleSocialLogin('facebook')}
-                variant="secondary"
-                style={styles.socialButton}
-                size="large"
-              />
+              >
+                <Icon name="facebook" size={20} color="#1877F2" style={styles.socialIcon} />
+                <Text style={styles.socialButtonText}>Continue with Facebook</Text>
+              </TouchableOpacity>
             </View>
 
             {/* Sign Up Link */}
@@ -260,9 +263,7 @@ const styles = StyleSheet.create({
     ...shadows.sm,
   },
   inputIcon: {
-    fontSize: 18,
     marginRight: spacing.md,
-    color: colors.text.tertiary,
   },
   input: {
     flex: 1,
@@ -298,11 +299,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary[500],
     borderColor: colors.primary[500],
   },
-  checkmark: {
-    color: colors.text.inverse,
-    fontSize: 12,
-    fontWeight: typography.fontWeight.bold,
-  },
+
   checkboxLabel: {
     fontSize: typography.fontSize.base,
     color: colors.text.secondary,
@@ -331,8 +328,31 @@ const styles = StyleSheet.create({
     marginBottom: spacing['2xl'],
   },
   socialButton: {
-    backgroundColor: colors.secondary[200],
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background.primary,
     borderColor: colors.border.medium,
+    borderWidth: 1,
+    borderRadius: borderRadius.lg,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    minHeight: 48,
+    ...shadows.sm,
+  },
+  googleButton: {
+    backgroundColor: colors.background.primary,
+  },
+  facebookButton: {
+    backgroundColor: colors.background.primary,
+  },
+  socialIcon: {
+    marginRight: spacing.md,
+  },
+  socialButtonText: {
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.primary,
   },
   signupContainer: {
     flexDirection: 'row',

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View, SafeAreaView } from 'react-native';
-import storage from './app/utils/storage';
 import authService from './app/services/authService';
 import AuthScreen from './app/screens/auth/AuthScreen';
 import OnboardingScreen from './app/screens/onboarding/OnboardingScreen';
@@ -10,8 +9,6 @@ import ModulesScreen from './app/screens/modules/ModulesScreen';
 import ClassroomScreen from './app/screens/ClassroomScreen';
 import ProfileScreen from './app/screens/profile/ProfileScreen';
 import BottomNavigation from './app/components/navigation/BottomNavigation';
-
-const ONBOARDING_COMPLETED_KEY = '@onboarding_completed';
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(null);
@@ -33,12 +30,13 @@ export default function App() {
       setIsAuthenticated(authenticated);
 
       if (authenticated) {
-        const user = authService.getCurrentUser();
-        setUserProfile(user);
+        // Get user profile from database
+        const userProfile = await authService.getUserProfile();
+        setUserProfile(userProfile);
 
-        // Check onboarding status for authenticated users
-        const completed = await storage.getItem(ONBOARDING_COMPLETED_KEY);
-        setIsOnboardingCompleted(completed === 'true');
+        // Check onboarding status from database
+        const completed = await authService.hasCompletedOnboarding();
+        setIsOnboardingCompleted(completed);
       } else {
         setIsAuthenticated(false);
         setIsOnboardingCompleted(false);
@@ -55,9 +53,9 @@ export default function App() {
       setUserProfile(userData);
       setIsAuthenticated(true);
 
-      // Check if user needs onboarding
-      const completed = await storage.getItem(ONBOARDING_COMPLETED_KEY);
-      setIsOnboardingCompleted(completed === 'true');
+      // Check if user needs onboarding from database
+      const completed = await authService.hasCompletedOnboarding();
+      setIsOnboardingCompleted(completed);
     } catch (error) {
       console.error('Error handling auth completion:', error);
     }
@@ -65,14 +63,29 @@ export default function App() {
 
   const handleOnboardingComplete = async (userData) => {
     try {
-      await storage.setItem(ONBOARDING_COMPLETED_KEY, 'true');
+      // Update user profile on backend with onboarding data and onboarding completed flag
+      const updateResult = await authService.updateUserProfile({
+        ...userData,
+        email: userProfile?.email, // Include email for backend identification
+        onboardingCompleted: true // Set onboarding completed flag
+      });
 
-      // Update user profile with onboarding data
-      const updatedProfile = { ...userProfile, ...userData };
-      setUserProfile(updatedProfile);
-      setIsOnboardingCompleted(true);
+      if (updateResult.success) {
+        // Get updated profile from database to ensure we have latest data
+        const updatedProfile = await authService.getUserProfile();
+        setUserProfile(updatedProfile);
+        setIsOnboardingCompleted(true);
+
+        console.log('Onboarding completed and saved to database successfully:', updatedProfile);
+      } else {
+        console.error('Failed to update profile on backend:', updateResult.error);
+        // Don't complete onboarding if backend update fails
+        // This ensures data consistency
+        alert('Failed to save onboarding data. Please try again.');
+      }
     } catch (error) {
       console.error('Error saving onboarding data:', error);
+      alert('An error occurred while saving your data. Please try again.');
     }
   };
 

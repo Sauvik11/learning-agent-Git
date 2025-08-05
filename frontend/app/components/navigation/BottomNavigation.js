@@ -1,27 +1,23 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import { colors, typography, spacing, shadows } from '../../styles/designTokens';
 
 const tabs = [
   {
     id: 'dashboard',
     label: 'Dashboard',
-    icon: '🏠',
+    icon: <Ionicons name="home-outline" size={24} color="black" />,
   },
   {
     id: 'modules',
     label: 'Modules',
-    icon: '📚',
-  },
-  {
-    id: 'classroom',
-    label: 'Classroom',
-    icon: '🎓',
+    icon: <Ionicons name="book-outline" size={24} color="black" />,
   },
   {
     id: 'profile',
     label: 'Profile',
-    icon: '👤',
+    icon: <Ionicons name="person-outline" size={24} color="black" />,
   },
 ];
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity } from 'react-native';
 import storage from '../../utils/storage';
+import authService from '../../services/authService';
 import { colors, typography, spacing, borderRadius, shadows } from '../../styles/designTokens';
 
 export default function ProfileScreen({ onResetOnboarding }) {
@@ -12,26 +13,16 @@ export default function ProfileScreen({ onResetOnboarding }) {
 
   const loadUserProfile = async () => {
     try {
-      const profile = await storage.getItem('@user_profile');
+      // Get user profile from database instead of local storage
+      const profile = await authService.getUserProfile();
       if (profile) {
-        setUserProfile(JSON.parse(profile));
+        setUserProfile(profile);
       }
     } catch (error) {
       console.error('Error loading user profile:', error);
     }
   };
 
-  const handleResetOnboarding = async () => {
-    try {
-      await storage.removeItem('@onboarding_completed');
-      await storage.removeItem('@user_profile');
-      if (onResetOnboarding) {
-        onResetOnboarding();
-      }
-    } catch (error) {
-      console.error('Error resetting onboarding:', error);
-    }
-  };
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -48,7 +39,7 @@ export default function ProfileScreen({ onResetOnboarding }) {
             style={styles.profileImage}
           />
           <Text style={styles.userName}>{userProfile?.name || 'Student'}</Text>
-          <Text style={styles.userEmail}>student@example.com</Text>
+          <Text style={styles.userEmail}>{userProfile?.email}</Text>
         </View>
 
         {/* Learning Preferences */}
@@ -65,14 +56,14 @@ export default function ProfileScreen({ onResetOnboarding }) {
           <View style={styles.preferenceCard}>
             <Text style={styles.preferenceLabel}>Tutor Type</Text>
             <Text style={styles.preferenceValue}>
-              {userProfile?.avatar?.title || 'Not selected'}
+              {userProfile?.tutor?.id || 'Not selected'}
             </Text>
           </View>
 
           <View style={styles.preferenceCard}>
             <Text style={styles.preferenceLabel}>Learning Style</Text>
             <Text style={styles.preferenceValue}>
-              {userProfile?.learningStyle?.name || 'Not determined'}
+              {userProfile?.learningStyle || 'Not determined'}
             </Text>
           </View>
         </View>
@@ -97,15 +88,7 @@ export default function ProfileScreen({ onResetOnboarding }) {
           </View>
         </View>
 
-        {/* Actions */}
-        <View style={styles.section}>
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={handleResetOnboarding}
-          >
-            <Text style={styles.actionButtonText}>Reset Onboarding</Text>
-          </TouchableOpacity>
-        </View>
+
       </View>
 
       <View style={styles.bottomSpacing} />
@@ -154,6 +137,7 @@ const styles = StyleSheet.create({
   },
   userName: {
     fontSize: 24,
+    textTransform: 'capitalize',
     fontWeight: 'bold',
     color: '#1f2937',
     marginBottom: 4,
@@ -189,6 +173,7 @@ const styles = StyleSheet.create({
   },
   preferenceValue: {
     fontSize: 16,
+    textTransform: 'capitalize',
     fontWeight: '600',
     color: '#1f2937',
   },
