@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View, SafeAreaView } from 'react-native';
 import storage from './app/utils/storage';
+import authService from './app/services/authService';
+import AuthScreen from './app/screens/auth/AuthScreen';
 import OnboardingScreen from './app/screens/onboarding/OnboardingScreen';
 import DashboardScreen from './app/screens/dashboard/DashboardScreen';
 import ModulesScreen from './app/screens/modules/ModulesScreen';
@@ -12,43 +14,70 @@ import BottomNavigation from './app/components/navigation/BottomNavigation';
 const ONBOARDING_COMPLETED_KEY = '@onboarding_completed';
 
 export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(null);
   const [isOnboardingCompleted, setIsOnboardingCompleted] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [activeTab, setActiveTab] = useState('dashboard');
 
   useEffect(() => {
-    checkOnboardingStatus();
+    initializeApp();
   }, []);
 
-  const checkOnboardingStatus = async () => {
+  const initializeApp = async () => {
     try {
-      const completed = await storage.getItem(ONBOARDING_COMPLETED_KEY);
-      const profile = await storage.getItem('@user_profile');
+      // Initialize auth service
+      await authService.initialize();
 
-      setIsOnboardingCompleted(completed === 'true');
-      if (profile) {
-        setUserProfile(JSON.parse(profile));
+      // Check if user is authenticated
+      const authenticated = authService.isAuthenticated();
+      setIsAuthenticated(authenticated);
+
+      if (authenticated) {
+        const user = authService.getCurrentUser();
+        setUserProfile(user);
+
+        // Check onboarding status for authenticated users
+        const completed = await storage.getItem(ONBOARDING_COMPLETED_KEY);
+        setIsOnboardingCompleted(completed === 'true');
+      } else {
+        setIsAuthenticated(false);
+        setIsOnboardingCompleted(false);
       }
     } catch (error) {
-      console.error('Error checking onboarding status:', error);
+      console.error('Error initializing app:', error);
+      setIsAuthenticated(false);
       setIsOnboardingCompleted(false);
+    }
+  };
+
+  const handleAuthComplete = async (userData) => {
+    try {
+      setUserProfile(userData);
+      setIsAuthenticated(true);
+
+      // Check if user needs onboarding
+      const completed = await storage.getItem(ONBOARDING_COMPLETED_KEY);
+      setIsOnboardingCompleted(completed === 'true');
+    } catch (error) {
+      console.error('Error handling auth completion:', error);
     }
   };
 
   const handleOnboardingComplete = async (userData) => {
     try {
       await storage.setItem(ONBOARDING_COMPLETED_KEY, 'true');
-      await storage.setItem('@user_profile', JSON.stringify(userData));
 
-      setUserProfile(userData);
+      // Update user profile with onboarding data
+      const updatedProfile = { ...userProfile, ...userData };
+      setUserProfile(updatedProfile);
       setIsOnboardingCompleted(true);
     } catch (error) {
       console.error('Error saving onboarding data:', error);
     }
   };
 
-  // Show loading state while checking onboarding status
-  if (isOnboardingCompleted === null) {
+  // Show loading state while initializing
+  if (isAuthenticated === null) {
     return (
       <View style={styles.loadingContainer}>
         <StatusBar style="auto" />
@@ -84,7 +113,9 @@ export default function App() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="auto" />
-      {!isOnboardingCompleted ? (
+      {!isAuthenticated ? (
+        <AuthScreen onAuthComplete={handleAuthComplete} />
+      ) : !isOnboardingCompleted ? (
         <OnboardingScreen onComplete={handleOnboardingComplete} />
       ) : (
         <>
