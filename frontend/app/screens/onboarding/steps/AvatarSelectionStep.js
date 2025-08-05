@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Dimensions, TextInput } from 'react-native';
 
 const { width, height } = Dimensions.get('window');
 import Button from '../../../components/common/Button';
@@ -33,7 +33,6 @@ const avatarOptions = [
 
 export default function AvatarSelectionStep({ userData, onNext, onBack, canGoBack, navigation }) {
   const [selectedAvatar, setSelectedAvatar] = useState(userData.avatar || null);
-  const [showOptions, setShowOptions] = useState({});
 
   const handleAvatarSelect = (avatar) => {
     setSelectedAvatar(avatar);
@@ -41,35 +40,20 @@ export default function AvatarSelectionStep({ userData, onNext, onBack, canGoBac
 
   const handleContinue = () => {
     if (selectedAvatar) {
-      onNext({ avatar: selectedAvatar });
+      onNext({
+        avatar: selectedAvatar,
+      });
     }
-  };
-
-  const toggleOptions = (avatarId) => {
-    setShowOptions(prev => ({
-      ...prev,
-      [avatarId]: !prev[avatarId]
-    }));
-  };
-
-  const handleCustomize = (avatar) => {
-    // In a real app, this would open a customization modal
-    alert(`Customize ${avatar.title} - This feature would allow you to personalize your tutor's appearance and personality.`);
-  };
-
-  const handlePreview = (avatar) => {
-    // In a real app, this would show a preview of the tutor
-    alert(`Preview ${avatar.title} - This would show you how your tutor will interact and teach.`);
   };
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Choose Your Tutor</Text>
       <Text style={styles.subtitle}>
-        Step 2 of 4
+        Step 2 of 3
       </Text>
       <Text style={styles.description}>
-        Select your tutor to guide you on your learning journey.
+        Select your tutor to personalize your learning experience
       </Text>
 
       <ScrollView
@@ -104,39 +88,12 @@ export default function AvatarSelectionStep({ userData, onNext, onBack, canGoBac
                   <Text style={styles.avatarTitle}>{avatar.title}</Text>
                   <Text style={styles.avatarSubtitle}>{avatar.subtitle}</Text>
                 </View>
-
-                <TouchableOpacity
-                  style={styles.optionsButton}
-                  onPress={() => toggleOptions(avatar.id)}
-                >
-                  <Text style={styles.optionsButtonText}>Options</Text>
-                </TouchableOpacity>
               </View>
             </TouchableOpacity>
-
-            {showOptions[avatar.id] && (
-              <View style={styles.optionsPanel}>
-                <Text style={styles.optionsPanelTitle}>About this tutor type:</Text>
-                <Text style={styles.optionsPanelDescription}>{avatar.description}</Text>
-                <View style={styles.optionsPanelButtons}>
-                  <TouchableOpacity
-                    style={styles.customizeButton}
-                    onPress={() => handleCustomize(avatar)}
-                  >
-                    <Text style={styles.customizeButtonText}>Customize</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.previewButton}
-                    onPress={() => handlePreview(avatar)}
-                  >
-                    <Text style={styles.previewButtonText}>Preview</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
           </View>
         ))}
       </ScrollView>
+
 
       <View style={styles.buttonContainer}>
         <Button
@@ -147,11 +104,11 @@ export default function AvatarSelectionStep({ userData, onNext, onBack, canGoBac
           disabled={!canGoBack}
         />
         <Button
-          title="Confirm Avatar"
+          title="Continue"
           onPress={handleContinue}
           style={[
             styles.continueButton,
-            !selectedAvatar && styles.continueButtonDisabled
+            (!selectedAvatar) && styles.continueButtonDisabled
           ]}
           disabled={!selectedAvatar}
         />
@@ -321,6 +278,43 @@ const styles = StyleSheet.create({
     color: '#4ECDC4',
     fontSize: 14,
     fontWeight: '600',
+  },
+  personalInfoSection: {
+    backgroundColor: '#f8fafc',
+    borderRadius: 12,
+    padding: 20,
+    marginTop: 20,
+    marginBottom: 20,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#1f2937',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  inputContainer: {
+    marginBottom: 16,
+  },
+  inputLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#374151',
+    marginBottom: 6,
+  },
+  textInput: {
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+    backgroundColor: '#ffffff',
+    color: '#1f2937',
+  },
+  textArea: {
+    minHeight: 80,
+    textAlignVertical: 'top',
   },
   buttonContainer: {
     flexDirection: 'row',

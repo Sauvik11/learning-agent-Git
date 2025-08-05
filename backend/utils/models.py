@@ -11,9 +11,18 @@ class User(db.Model):
     password = db.Column(db.String(255), nullable=False)
     first_name = db.Column(db.String(50), nullable=True)
     last_name = db.Column(db.String(50), nullable=True)
-    interests = db.Column(db.Text, nullable=True)  # Store as comma-separated string or JSON
-    learning_style = db.Column(db.Text, nullable=True)  # e.g., visual, auditory
+    interests = db.Column(db.Text, nullable=True)  # User's learning interests
+    learning_style = db.Column(db.String(50), nullable=True)  # visual, auditory, kinesthetic, reading
+
+    # Onboarding preferences - separate fields
+    language_code = db.Column(db.String(10), nullable=True)  # e.g., 'en', 'ko', 'es'
+    language_name = db.Column(db.String(50), nullable=True)  # e.g., 'English', 'Korean'
+    tutor_type = db.Column(db.String(50), nullable=True)  # e.g., 'historical', 'actor', 'scientist'
+    tutor_title = db.Column(db.String(100), nullable=True)  # e.g., 'Your favourite historical figure'
+    tutor_image = db.Column(db.String(255), nullable=True)  # URL to tutor image
+
+    # System fields
     created_at = db.Column(db.DateTime, default=db.func.now(), nullable=False)
     last_login = db.Column(db.DateTime, nullable=True)
     progress = db.Column(db.Text, nullable=True)  # Store as JSON or text
-    response_data = db.Column(db.Text, nullable=True)  # Store as JSON or text
+    response_data = db.Column(db.Text, nullable=True)  # Store as JSON or text (for backward compatibility)

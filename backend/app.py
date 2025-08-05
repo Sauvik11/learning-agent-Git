@@ -12,11 +12,14 @@ import os
 load_dotenv()  # Loads variables from .env into environment
 
 openai_api_key = os.environ.get("OPENAI_API_KEY")
+if not openai_api_key or openai_api_key == "your-openai-api-key-here":
+    print("Warning: OpenAI API key not set. Some features may not work.")
+    print("Please set OPENAI_API_KEY in your .env file")
 
 app = Flask(__name__)
 CORS(app)
 
-# MySQL Configuration
+# Database Configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get("MYSQL_URI")
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
@@ -63,4 +66,4 @@ def serve_audio(filename):
     return send_from_directory(AUDIO_FOLDER, filename)
 
 if __name__ == "__main__":
- app.run(debug=True)
+    app.run(debug=True, port=5001)
