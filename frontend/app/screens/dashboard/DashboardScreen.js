@@ -28,14 +28,16 @@ const modules = [
     image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=300&h=200&fit=crop',
     color: '#96CEB4'
   },
-  {
-    id: 4,
-    title: 'Technology and Innovation',
+  
+   {
+    id: 5,
+    title: 'Python Full Course', 
+    progress: 0.1,
     credits: 20,
-    progress: 25,
-    image: 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=300&h=200&fit=crop',
+    image: 'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?q=80&w=1332&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
     color: '#FFEAA7'
-  }
+             
+  },
 ];
 
 export default function DashboardScreen({ onNavigateToClassroom }) {
