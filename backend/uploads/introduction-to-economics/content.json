@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "title": "Introduction to Economics",
+    "content": "Welcome to your first economics lesson. In this session, we explore the basics of economics, focusing on how choices are made in the context of limited resources. Key concepts include scarcity, opportunity cost, and supply and demand.",
+    "estimated_time": "10 minutes",
+    "examples": {
+      "Sports": "How a football club prioritizes spending decisions.",
+      "Fashion": "Resource allocation choices a clothing brand faces.",
+      "Technology": "Prioritization of features for a startup app."
+    },
+    "about": "This module introduces fundamental concepts in economics and illustrates their relevance across various fields including sports, fashion, and technology."
+  },
+  {
+    "id": 2,
+    "title": "Scarcity",
+    "content": "Scarcity signifies the limitations of resources available to satisfy wants. It compels decision-making across all levels. Every entity must prioritize what to pursue.",
+    "estimated_time": "15 minutes",
+    "examples": {
+      "Sports": "A club's renovation plans impacted by a limited budget.",
+      "Fashion": "A brand's choices between multiple new collections.",
+      "Technology": "Startups prioritizing essential app features."
+    },
+    "about": "This module highlights scarcity as a core economic principle, using relatable examples from the sports, fashion, and tech industries to demonstrate its impact on decision-making."
+  },
+  {
+    "id": 3,
+    "title": "Opportunity Cost",
+    "content": "Opportunity cost refers to the value of the next best alternative that is forgone when a choice is made. This concept is essential in understanding the real implications of decisions.",
+    "estimated_time": "15 minutes",
+    "examples": {
+      "Sports": "The implications of a player's signing on team resources.",
+      "Fashion": "Choices between marketing strategies for a fashion show.",
+      "Technology": "Decision-making regarding product development focus."
+    },
+    "about": "This module explores the concept of opportunity cost, illustrating how choices in resource allocation can affect outcomes in sports, fashion, and technology."
+  },
+  {
+    "id": 4,
+    "title": "Supply and Demand",
+    "content": "Supply and demand are foundational economic concepts that dictate pricing. Supply refers to availability, while demand describes consumer desire. Their interaction determines market prices.",
+    "estimated_time": "15 minutes",
+    "examples": {
+      "Sports": "Ticket pricing dynamics based on game popularity.",
+      "Fashion": "Economic effects of limited vs abundant product availability.",
+      "Technology": "Pricing strategies for new tech releases based on consumer demand."
+    },
+    "about": "This module delves into how supply and demand influence market pricing, enriched with examples from sports, fashion, and technology to clarify these concepts."
+  },
+  {
+    "id": 5,
+    "title": "Conclusion",
+    "content": "In this module, we summarize key learnings regarding scarcity, opportunity cost, and supply and demand. These concepts provide a foundational understanding of economic decision-making.",
+    "estimated_time": "10 minutes",
+    "examples": {
+      "Sports": "Summary of financial decisions in sports teams.",
+      "Fashion": "Recap of fashion brand strategies impacted by economic concepts.",
+      "Technology": "Overview of innovative approaches in tech startups."
+    },
+    "about": "This module concludes the lesson with a recap of the key economic principles and their relevance, tying together what learners have synthesized throughout the course."
+  },
+  {
+    "id": 6,
+    "title": "Economics 101 Quiz",
+    "content": "Test your understanding of scarcity, opportunity cost, and supply and demand with a quiz. Validates comprehension of core concepts discussed in the course.",
+    "estimated_time": "10 minutes",
+    "examples": {
+      "Sports": "Apply economic concepts to real scenario questions.",
+      "Fashion": "Evaluate choices in fashion-related situations.",
+      "Technology": "Analyze decisions faced by tech companies."
+    },
+    "about": "This module offers a quiz to reinforce learning, ensuring that participants can apply economic principles to real-world scenarios in sports, fashion, and technology."
+  }
+]
