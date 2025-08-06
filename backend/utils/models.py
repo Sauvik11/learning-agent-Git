@@ -26,3 +26,20 @@ class User(db.Model):
     last_login = db.Column(db.DateTime, nullable=True)
     progress = db.Column(db.Text, nullable=True)  # Store as JSON or text
     response_data = db.Column(db.Text, nullable=True)  # Store as JSON or text (for backward compatibility)
+    courses = db.relationship('Course', secondary='user_courses', back_populates='users')
+
+class Course(db.Model):
+    __tablename__ = 'courses'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+    directory_path = db.Column(db.String(200), nullable=False, unique=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    users = db.relationship('User', secondary='user_courses', back_populates='courses')
+
+class UserCourse(db.Model):
+    __tablename__ = 'user_courses'
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
+    course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), primary_key=True)
+    progress = db.Column(db.Float, default=0.0)
+    enrollment_date = db.Column(db.DateTime, default=datetime.utcnow)
