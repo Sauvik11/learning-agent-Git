@@ -10,7 +10,7 @@ load_dotenv()
 openai_client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
 UPLOADS_FOLDER = "uploads"
 
-def create_modules(user_id, course_name):
+def create_modules(user_id, course_id):
     """Generate course modules, examples, times, and summaries, saving to content.json."""
     # Fetch user interests and course directory_path
     user = User.query.get(user_id)
@@ -18,7 +18,7 @@ def create_modules(user_id, course_name):
         raise ValueError("User not found")
     interests = user.interests or ["General"]
     
-    course = Course.query.filter_by(id=1).first()
+    course = Course.query.get(course_id)
     if not course:
         raise ValueError("Course not found")
     directory_path = course.directory_path
@@ -63,9 +63,9 @@ def create_modules(user_id, course_name):
     "examples": {{ interest: string }},
     "about": string
     }}].
-    
+
     Ensure the output is a valid JSON array only. Do not include any text, explanation, or markdown syntax before or after the JSON.
-    
+
     Content:
     {content}
     """

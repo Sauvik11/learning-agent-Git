@@ -138,23 +138,23 @@ def update_progress():
 @app.route("/course_module_data", methods=["GET"])
 def get_course_module_data(): 
     user_id = request.args.get('user_id', type=int)
-    course_name = request.args.get('course_name')
-    print("User ID1:", user_id, "Course Name1:", course_name)
-    if not user_id or not course_name:
-        return jsonify({"error": "User ID and course name required"}), 400
+    course_id = request.args.get('course_id', type=int)
+    
+    if not user_id or not course_id:
+        return jsonify({"error": "User ID and course ID required"}), 400
 
     user = User.query.get(user_id)
     if not user:
         return jsonify({"error": "User not found"}), 404
 
-    course = Course.query.filter_by(id=1).first()
+    course = Course.query.get(course_id)
     if not course:
         return jsonify({"error": "Course not found"}), 404
 
     content_json_path = os.path.join(UPLOADS_FOLDER, course.directory_path, "content.json")
     if not os.path.exists(content_json_path):
         try:
-            create_modules(user_id, course_name)
+            create_modules(user_id, course.id)
         except Exception as e:
             return jsonify({"error": f"Failed to generate modules: {str(e)}"}), 500
 
