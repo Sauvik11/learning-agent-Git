@@ -15,7 +15,6 @@ export default function WelcomeScreen({ user, onGetStarted }) {
   // Default user data if not provided
   const userData = user || {
     name: 'Student',
-    avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
   };
 
   const firstName = userData.name ? userData.name.split(' ')[0] : 'Student';
@@ -32,16 +31,27 @@ export default function WelcomeScreen({ user, onGetStarted }) {
         {/* User Profile Section */}
         <View style={styles.profileSection}>
           <View style={styles.profileImageContainer}>
-            <Image
-              source={{
-                uri: userData.avatar || 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face'
-              }}
-              style={styles.profileImage}
-              defaultSource={{
-                uri: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face'
-              }}
-            />
-            <View style={styles.profileImageBorder} />
+            {userData.avatar?.image ?
+              <Image
+                source={{
+                  uri: userData.avatar?.image || 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face'
+                }}
+                style={styles.profileImage}
+                defaultSource={{
+                  uri: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face'
+                }}
+              /> :
+              <Image
+                source={require('../../assets/avatars/avatar-sportsman.png')}
+                style={styles.profileImage}
+                defaultSource={{
+                  uri: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face'
+                }}
+              />
+            }
+            {userData.avatar?.image &&
+              <View style={styles.profileImageBorder} />
+            }
           </View>
 
           <Text style={styles.welcomeText}>Welcome {firstName}</Text>

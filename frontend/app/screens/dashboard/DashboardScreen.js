@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, SafeAreaView } from 'react-native';
 import { colors, typography, spacing, borderRadius, shadows } from '../../styles/designTokens';
-
-export default function ModulesScreen({ navigation, userProfile }) {
+import Icon from 'react-native-vector-icons/Ionicons';
+export default function DashboardScreen({ navigation, userProfile, onCoursePress }) {
   const [courses, setCourses] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -33,14 +33,17 @@ export default function ModulesScreen({ navigation, userProfile }) {
     fetchCourses();
   }, [userProfile?.id]);
 
-  const handleModulePress = (course) => {
-    navigation.navigate('Classroom', { course_id: course.id, course_name: course.name });
+  const handleCoursePress = (course) => {
+    console.log('Opening course:', course.name);
+    if (onCoursePress) {
+      onCoursePress(course.id);
+    }
   };
 
   const renderCourse = ({ item }) => (
     <TouchableOpacity
       style={styles.moduleCard}
-      onPress={() => handleModulePress(item)}
+      onPress={() => handleCoursePress(item)}
       activeOpacity={0.8}
       accessibilityLabel={`Open ${item.name} course, ${item.progress}% complete`}
     >
@@ -77,16 +80,18 @@ export default function ModulesScreen({ navigation, userProfile }) {
           <>
             <View style={styles.header}>
               <View style={styles.profileSection}>
-                <Image
+                {userProfile?.avatar?.image ? <Image
                   source={{ uri: userProfile?.avatar?.image || 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face' }}
                   style={styles.profileImage}
-                />
+                /> :
+                  <Icon name="person-circle-outline" size={40} color="black" />
+                }
                 <View style={styles.profileInfo}>
                   <Text style={styles.welcomeText}>Welcome back!</Text>
                   <Text style={styles.userName}>{userProfile?.name || 'Student'}</Text>
-                  {userProfile?.avatar && (
+                  {userProfile?.tutor && (
                     <Text style={styles.tutorType}>
-                      Learning with {userProfile.avatar.title.toLowerCase()}
+                      Learning with {userProfile.tutor.title.toLowerCase()}
                     </Text>
                   )}
                 </View>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import LanguageSelectionStep from './steps/LanguageSelectionStep';
 import AvatarSelectionStep from './steps/AvatarSelectionStep';
-import LearningStyleStep from './steps/LearningStyleStep';
+import InterestsStep from './steps/InterestsStep';
 import StackNavigator from '../../navigation/StackNavigator';
 import ProgressIndicator from '../../components/onboarding/ProgressIndicator';
 import { colors, spacing } from '../../styles/designTokens';
@@ -11,9 +11,8 @@ export default function OnboardingScreen({ onComplete }) {
   const [userData, setUserData] = useState({
     language: null,
     avatar: null,
-    learningStyle: null,
+    interests: "",
     name: '',
-    interests: '',
   });
 
   // Create screen components with navigation props
@@ -63,7 +62,7 @@ export default function OnboardingScreen({ onComplete }) {
   const screens = [
     createScreenComponent(LanguageSelectionStep),
     createScreenComponent(AvatarSelectionStep),
-    createScreenComponent(LearningStyleStep),
+    createScreenComponent(InterestsStep),
   ];
 
   return (

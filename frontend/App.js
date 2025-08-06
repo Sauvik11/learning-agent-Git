@@ -15,6 +15,7 @@ export default function App() {
   const [isOnboardingCompleted, setIsOnboardingCompleted] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [selectedCourseId, setSelectedCourseId] = useState(null);
 
   useEffect(() => {
     initializeApp();
@@ -100,6 +101,7 @@ export default function App() {
 
   const handleTabPress = (tabId) => {
     setActiveTab(tabId);
+    setSelectedCourseId(null);
   };
 
   const handleResetOnboarding = () => {
@@ -108,18 +110,28 @@ export default function App() {
     setActiveTab('dashboard');
   };
 
+  // Navigation handlers
+  const handleCoursePress = (courseId) => {
+    setSelectedCourseId(courseId);
+    setActiveTab('modules');
+  };
+
+  const handleNavigateToClassroom = () => {
+    setActiveTab('classroom');
+  };
+
   const renderActiveScreen = () => {
     switch (activeTab) {
       case 'dashboard':
-        return <DashboardScreen userProfile={userProfile} onNavigateToClassroom={() => setActiveTab('classroom')} />;
+        return <DashboardScreen userProfile={userProfile} onNavigateToClassroom={handleNavigateToClassroom} onCoursePress={handleCoursePress} />;
       case 'modules':
-        return <ModulesScreen onNavigateToClassroom={() => setActiveTab('classroom')} />;
+        return <ModulesScreen onNavigateToClassroom={handleNavigateToClassroom} selectedCourseId={selectedCourseId} />;
       case 'classroom':
         return <ClassroomScreen userProfile={userProfile} />;
       case 'profile':
         return <ProfileScreen onResetOnboarding={handleResetOnboarding} />;
       default:
-        return <DashboardScreen userProfile={userProfile} onNavigateToClassroom={() => setActiveTab('classroom')} />;
+        return <DashboardScreen userProfile={userProfile} onNavigateToClassroom={handleNavigateToClassroom} onCoursePress={handleCoursePress} />;
     }
   };
 

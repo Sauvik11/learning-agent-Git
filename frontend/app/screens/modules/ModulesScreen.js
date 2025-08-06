@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { colors, typography, spacing, borderRadius, shadows } from '../../styles/designTokens';
+import { coursesData, getCourseById } from '../../data/coursesData';
 
-const modules = [
+// Default modules when no course is selected
+const defaultModules = [
   {
     id: 1,
     title: 'Intro to Economics',
@@ -41,7 +43,49 @@ const modules = [
   }
 ];
 
-export default function ModulesScreen({ onNavigateToClassroom }) {
+export default function ModulesScreen({ onNavigateToClassroom, selectedCourseId }) {
+  const [modules, setModules] = useState(defaultModules);
+  const [courseName, setCourseName] = useState('All Modules');
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (selectedCourseId) {
+      fetchModulesForCourse(selectedCourseId);
+    } else {
+      // Use default modules when no course is selected
+      setModules(defaultModules);
+      setCourseName('All Modules');
+    }
+  }, [selectedCourseId]);
+
+  const fetchModulesForCourse = async (courseId) => {
+    try {
+      setIsLoading(true);
+      const response = await fetch(`http://127.0.0.1:5001/courses/${courseId}/modules`);
+      const data = await response.json();
+
+      if (data.error) {
+        throw new Error(data.error);
+      }
+
+      setModules(data.modules || []);
+      setCourseName(data.course_name || 'Course Modules');
+    } catch (error) {
+      console.error('Failed to fetch modules:', error);
+      // Fallback to static data if backend fails
+      const selectedCourse = getCourseById(selectedCourseId);
+      if (selectedCourse) {
+        setModules(selectedCourse.modules);
+        setCourseName(selectedCourse.title);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const screenTitle = selectedCourseId ? `${courseName} - Modules` : 'All Modules';
+  const screenSubtitle = selectedCourseId ? 'Choose a module to start learning' : 'Continue your learning journey';
+
   const handleModulePress = (module) => {
     console.log('Opening module:', module.title);
     if (onNavigateToClassroom) {
@@ -52,38 +96,28 @@ export default function ModulesScreen({ onNavigateToClassroom }) {
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
-        <Text style={styles.title}>All Modules</Text>
-        <Text style={styles.subtitle}>Continue your learning journey</Text>
+        <Text style={styles.title}>{screenTitle}</Text>
+        <Text style={styles.subtitle}>{screenSubtitle}</Text>
       </View>
 
       <View style={styles.modulesContainer}>
-        {modules.map((module) => (
+        {modules.map((module, index) => (
           <TouchableOpacity
             key={module.id}
             style={styles.moduleCard}
             onPress={() => handleModulePress(module)}
             activeOpacity={0.8}
           >
-            <Image
-              source={{ uri: module.image }}
-              style={styles.moduleImage}
-            />
+            <View style={styles.moduleIcon}>
+              <Text style={styles.moduleIconText}>M</Text>
+            </View>
+
             <View style={styles.moduleContent}>
               <Text style={styles.moduleTitle}>{module.title}</Text>
-              <Text style={styles.moduleDescription}>{module.description}</Text>
-              <Text style={styles.moduleCredits}>{module.credits} credits</Text>
-
-              <View style={styles.progressContainer}>
-                <View style={styles.progressBar}>
-                  <View
-                    style={[
-                      styles.progressFill,
-                      { width: `${module.progress}%`, backgroundColor: module.color }
-                    ]}
-                  />
-                </View>
-                <Text style={styles.progressText}>{module.progress}% Complete</Text>
-              </View>
+              <Text style={styles.moduleDuration}>{module.duration || '2 hours'}</Text>
+              <Text style={styles.moduleProgress}>
+                {module.progress}% Complete | Module {index + 1}
+              </Text>
             </View>
           </TouchableOpacity>
         ))}
@@ -124,54 +158,45 @@ const styles = StyleSheet.create({
     padding: spacing['2xl'],
   },
   moduleCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: colors.background.primary,
-    borderRadius: borderRadius.xl,
-    marginBottom: spacing.lg,
-    ...shadows.md,
-    overflow: 'hidden',
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    marginBottom: spacing.md,
+    ...shadows.sm,
   },
-  moduleImage: {
-    width: '100%',
-    height: 120,
-    backgroundColor: colors.background.tertiary,
+  moduleIcon: {
+    width: 60,
+    height: 60,
+    borderRadius: borderRadius.lg,
+    backgroundColor: '#FF6B6B',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: spacing.lg,
+  },
+  moduleIconText: {
+    color: colors.background.primary,
+    fontSize: 24,
+    fontWeight: typography.fontWeight.bold,
   },
   moduleContent: {
-    padding: spacing.lg,
+    flex: 1,
   },
   moduleTitle: {
     fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.bold,
+    fontWeight: typography.fontWeight.semibold,
     color: colors.text.primary,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
-  moduleDescription: {
+  moduleDuration: {
     fontSize: typography.fontSize.sm,
     color: colors.text.secondary,
-    marginBottom: spacing.sm,
-    lineHeight: typography.lineHeight.normal * typography.fontSize.sm,
+    marginBottom: spacing.xs,
   },
-  moduleCredits: {
-    fontSize: typography.fontSize.sm,
+  moduleProgress: {
+    fontSize: typography.fontSize.xs,
     color: colors.text.secondary,
-    marginBottom: spacing.md,
-  },
-  progressContainer: {
-    gap: spacing.sm,
-  },
-  progressBar: {
-    height: 6,
-    backgroundColor: colors.border.light,
-    borderRadius: borderRadius.sm,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: borderRadius.sm,
-  },
-  progressText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#374151',
   },
   bottomSpacing: {
     height: 100,

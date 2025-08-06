@@ -1,45 +1,15 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { colors, typography, spacing, borderRadius } from '../../../styles/designTokens';
 import Button from '../../../components/common/Button';
-import InterestChip from '../../../components/onboarding/InterestChip';
 
-const INTEREST_CATEGORIES = [
-  {
-    category: 'Academic Subjects',
-    interests: [
-      { id: 'math', name: 'Mathematics', icon: '🔢' },
-      { id: 'science', name: 'Science', icon: '🔬' },
-      { id: 'history', name: 'History', icon: '📜' },
-      { id: 'literature', name: 'Literature', icon: '📖' },
-      { id: 'languages', name: 'Languages', icon: '🗣️' },
-      { id: 'art', name: 'Art', icon: '🎨' },
-    ]
-  },
-  {
-    category: 'Technology & Skills',
-    interests: [
-      { id: 'programming', name: 'Programming', icon: '💻' },
-      { id: 'design', name: 'Design', icon: '🎨' },
-      { id: 'photography', name: 'Photography', icon: '📸' },
-      { id: 'music', name: 'Music', icon: '🎵' },
-      { id: 'cooking', name: 'Cooking', icon: '👨‍🍳' },
-      { id: 'fitness', name: 'Fitness', icon: '💪' },
-    ]
-  },
-  {
-    category: 'Hobbies & Interests',
-    interests: [
-      { id: 'travel', name: 'Travel', icon: '✈️' },
-      { id: 'sports', name: 'Sports', icon: '⚽' },
-      { id: 'gaming', name: 'Gaming', icon: '🎮' },
-      { id: 'reading', name: 'Reading', icon: '📚' },
-      { id: 'movies', name: 'Movies', icon: '🎬' },
-      { id: 'nature', name: 'Nature', icon: '🌿' },
-    ]
-  }
+const INTERESTS = [
+  { id: 'sports', name: 'Sports' },
+  { id: 'fashion', name: 'Fashion and Retail' },
+  { id: 'technology', name: 'Technology and Innovation' },
 ];
 
-export default function InterestsStep({ userData, onNext, onBack, canGoBack }) {
+export default function InterestsStep({ userData, onNext, onBack, canGoBack, navigation }) {
   const [selectedInterests, setSelectedInterests] = useState(userData.interests || []);
 
   const handleInterestToggle = (interest) => {
@@ -48,13 +18,13 @@ export default function InterestsStep({ userData, onNext, onBack, canGoBack }) {
       if (isSelected) {
         return prev.filter(item => item.id !== interest.id);
       } else {
-        return [...prev, interest];
+        return [interest];
       }
     });
   };
 
   const handleContinue = () => {
-    onNext({ interests: selectedInterests });
+    onNext({ interests: selectedInterests?.[0]?.id });
   };
 
   const isInterestSelected = (interestId) => {
@@ -62,41 +32,42 @@ export default function InterestsStep({ userData, onNext, onBack, canGoBack }) {
   };
 
   return (
-    <View style={styles.container} className="interests-container">
-      <View style={styles.header} className="step-header">
-        <Text style={styles.title} className="step-title">
-          What sparks your curiosity the most?
-        </Text>
-        <Text style={styles.subtitle} className="step-subtitle">
-          Select topics that interest you (choose as many as you like)
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Choose Your Interests</Text>
+        <Text style={styles.subtitle}>Step 3 of 3</Text>
+        <Text style={styles.description}>
+          What are you most interested in? We'll customise lesson examples based on things you like.
         </Text>
       </View>
 
-      <ScrollView
-        style={styles.interestsContainer}
-        className="interests-scroll"
-        showsVerticalScrollIndicator={false}
-      >
-        {INTEREST_CATEGORIES.map((category) => (
-          <View key={category.category} style={styles.categorySection}>
-            <Text style={styles.categoryTitle} className="category-title">
-              {category.category}
+      <View style={styles.interestsContainer}>
+        {INTERESTS.map((interest) => (
+          <TouchableOpacity
+            key={interest.id}
+            style={[
+              styles.interestButton,
+              isInterestSelected(interest.id) && styles.interestButtonSelected
+            ]}
+            onPress={() => handleInterestToggle(interest)}
+            activeOpacity={0.8}
+          >
+            <Text style={[
+              styles.interestText,
+              isInterestSelected(interest.id) && styles.interestTextSelected
+            ]}>
+              {interest.name}
             </Text>
-            <View style={styles.interestsGrid} className="interests-grid">
-              {category.interests.map((interest) => (
-                <InterestChip
-                  key={interest.id}
-                  interest={interest}
-                  isSelected={isInterestSelected(interest.id)}
-                  onToggle={() => handleInterestToggle(interest)}
-                />
-              ))}
-            </View>
-          </View>
+            {isInterestSelected(interest.id) && (
+              <View style={styles.selectedIndicator}>
+                <Text style={styles.selectedIndicatorText}>✓</Text>
+              </View>
+            )}
+          </TouchableOpacity>
         ))}
-      </ScrollView>
+      </View>
 
-      <View style={styles.buttonContainer} className="button-container">
+      <View style={styles.buttonContainer}>
         {canGoBack && (
           <Button
             title="Back"
@@ -135,24 +106,55 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#6b7280',
     textAlign: 'center',
+    marginBottom: 16,
+  },
+  description: {
+    fontSize: 16,
+    color: '#6b7280',
+    textAlign: 'center',
     lineHeight: 24,
   },
   interestsContainer: {
     flex: 1,
-  },
-  categorySection: {
     marginBottom: 30,
   },
-  categoryTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#374151',
-    marginBottom: 15,
-  },
-  interestsGrid: {
+  interestButton: {
+    backgroundColor: '#4ECDC4',
+    borderRadius: 25,
+    paddingVertical: 16,
+    paddingHorizontal: 24,
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    marginBottom: 12,
+  },
+  interestButtonSelected: {
+    backgroundColor: '#4ECDC4',
+  },
+  interestText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#ffffff',
+    textAlign: 'center',
+  },
+  interestTextSelected: {
+    color: '#ffffff',
+  },
+  selectedIndicator: {
+    position: 'absolute',
+    right: 16,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#FF6B6B',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  selectedIndicatorText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
   buttonContainer: {
     flexDirection: 'row',
