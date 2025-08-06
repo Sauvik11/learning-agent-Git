@@ -1,161 +1,140 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, SafeAreaView } from 'react-native';
-import storage from '../../utils/storage';
-import { colors, typography, spacing, borderRadius, shadows, gradients } from '../../styles/designTokens';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, SafeAreaView } from 'react-native';
+import { colors, typography, spacing, borderRadius, shadows } from '../../styles/designTokens';
 
-const modules = [
-  {
-    id: 1,
-    title: 'Intro to Economics',
-    credits: 20,
-    progress: 25,
-    image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=300&h=200&fit=crop',
-    color: '#4ECDC4'
-  },
-  {
-    id: 2,
-    title: 'Marketing Dynamics',
-    credits: 20,
-    progress: 25,
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=300&h=200&fit=crop',
-    color: '#45B7B8'
-  },
-  {
-    id: 3,
-    title: 'Data Analytics',
-    credits: 20,
-    progress: 25,
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=300&h=200&fit=crop',
-    color: '#96CEB4'
-  },
-  
-   {
-    id: 5,
-    title: 'Python Full Course', 
-    progress: 0.1,
-    credits: 20,
-    image: 'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?q=80&w=1332&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-    color: '#FFEAA7'
-             
-  },
-];
-
-export default function DashboardScreen({ onNavigateToClassroom }) {
-  const [userProfile, setUserProfile] = useState(null);
+export default function ModulesScreen({ navigation, userProfile }) {
+  const [courses, setCourses] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    loadUserProfile();
-  }, []);
+    if (!userProfile?.id) {
+      setError('Please log in to view your courses.');
+      setIsLoading(false);
+      return;
+    }
 
-  const loadUserProfile = async () => {
-    try {
-      const profile = await storage.getItem('@user_profile');
-      if (profile) {
-        setUserProfile(JSON.parse(profile));
+    const fetchCourses = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const res = await fetch(`http://127.0.0.1:5001/courses?user_id=${userProfile.id}`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        setCourses(data);
+      } catch (err) {
+        console.error("Failed to fetch courses:", err);
+        setError("Failed to load courses. Please try again.");
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error) {
-      console.error('Error loading user profile:', error);
-    }
+    };
+
+    fetchCourses();
+  }, [userProfile?.id]);
+
+  const handleModulePress = (course) => {
+    navigation.navigate('Classroom', { course_id: course.id, course_name: course.name });
   };
 
-  const handleModulePress = (module) => {
-    // Navigate to classroom screen
-    console.log('Opening module:', module.title);
-    if (onNavigateToClassroom) {
-      onNavigateToClassroom();
-    }
-  };
+  const renderCourse = ({ item }) => (
+    <TouchableOpacity
+      style={styles.moduleCard}
+      onPress={() => handleModulePress(item)}
+      activeOpacity={0.8}
+      accessibilityLabel={`Open ${item.name} course, ${item.progress}% complete`}
+    >
+      <Image
+        source={{ uri: `http://127.0.0.1:5001${item.thumbnail_url}` }}
+        style={styles.moduleImage}
+        defaultSource={{ uri: 'https://via.placeholder.com/300x120' }}
+      />
+      <View style={styles.moduleContent}>
+        <Text style={styles.moduleTitle}>{item.name}</Text>
+        <Text style={styles.moduleDescription} numberOfLines={2}>
+          {item.description || 'No description available'}
+        </Text>
+        <Text style={styles.moduleCredits}>{item.credits} credits</Text>
+        <View style={styles.progressContainer}>
+          <View style={styles.progressBar}>
+            <View
+              style={[styles.progressFill, { width: `${item.progress}%` }]}
+            />
+          </View>
+          <Text style={styles.progressText}>{Math.round(item.progress)}% Complete</Text>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.profileSection}>
-            <Image
-              source={{ uri: userProfile?.avatar?.image || 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face' }}
-              style={styles.profileImage}
-            />
-            <View style={styles.profileInfo}>
-              <Text style={styles.welcomeText}>Welcome back!</Text>
-              <Text style={styles.userName}>{userProfile?.name || 'Student'}</Text>
-              {userProfile?.avatar && (
-                <Text style={styles.tutorType}>
-                  Learning with {userProfile.avatar.title.toLowerCase()}
-                </Text>
-              )}
-            </View>
-          </View>
-          <Text style={styles.dashboardTitle}>Dashboard</Text>
-        </View>
-
-        {/* My Modules Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>My Modules</Text>
-
-          {modules.map((module) => (
-            <TouchableOpacity
-              key={module.id}
-              style={styles.moduleCard}
-              onPress={() => handleModulePress(module)}
-              activeOpacity={0.8}
-            >
-              <Image
-                source={{ uri: module.image }}
-                style={styles.moduleImage}
-              />
-              <View style={styles.moduleContent}>
-                <Text style={styles.moduleTitle}>{module.title}</Text>
-                <Text style={styles.moduleCredits}>{module.credits} credits</Text>
-
-                <View style={styles.progressContainer}>
-                  <View style={styles.progressBar}>
-                    <View
-                      style={[
-                        styles.progressFill,
-                        { width: `${module.progress}%`, backgroundColor: module.color }
-                      ]}
-                    />
-                  </View>
-                  <Text style={styles.progressText}>{module.progress}% Complete</Text>
+      <FlatList
+        data={courses}
+        renderItem={renderCourse}
+        keyExtractor={(item) => item.id.toString()}
+        ListHeaderComponent={
+          <>
+            <View style={styles.header}>
+              <View style={styles.profileSection}>
+                <Image
+                  source={{ uri: userProfile?.avatar?.image || 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face' }}
+                  style={styles.profileImage}
+                />
+                <View style={styles.profileInfo}>
+                  <Text style={styles.welcomeText}>Welcome back!</Text>
+                  <Text style={styles.userName}>{userProfile?.name || 'Student'}</Text>
+                  {userProfile?.avatar && (
+                    <Text style={styles.tutorType}>
+                      Learning with {userProfile.avatar.title.toLowerCase()}
+                    </Text>
+                  )}
                 </View>
               </View>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* Learning Achievements Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Your Learning Achievements</Text>
-
-          <View style={styles.achievementsContainer}>
-            <View style={styles.achievementCard}>
-              <View style={styles.achievementIcon}>
-                <Text style={styles.achievementEmoji}>🔥</Text>
-              </View>
-              <Text style={styles.achievementLabel}>Streak</Text>
-              <Text style={styles.achievementValue}>3 Days</Text>
-              <Text style={styles.achievementDescription}>
-                Keep learning daily to maintain your streak!
-              </Text>
+              <Text style={styles.dashboardTitle}>Your Courses</Text>
             </View>
-
-            <View style={styles.achievementCard}>
-              <View style={styles.achievementIcon}>
-                <Text style={styles.achievementEmoji}>🏆</Text>
-              </View>
-              <Text style={styles.achievementLabel}>Rewards</Text>
-              <Text style={styles.achievementValue}>500 Points</Text>
-              <Text style={styles.achievementDescription}>
-                Earn points by completing modules and quizzes
-              </Text>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>My Modules</Text>
+              {isLoading && (
+                <Text style={styles.loadingText}>Loading courses...</Text>
+              )}
+              {error && (
+                <Text style={styles.errorText}>{error}</Text>
+              )}
             </View>
+          </>
+        }
+        ListFooterComponent={
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Your Learning Achievements</Text>
+            <View style={styles.achievementsContainer}>
+              <View style={styles.achievementCard}>
+                <View style={styles.achievementIcon}>
+                  <Text style={styles.achievementEmoji}>🔥</Text>
+                </View>
+                <Text style={styles.achievementLabel}>Streak</Text>
+                <Text style={styles.achievementValue}>3 Days</Text>
+                <Text style={styles.achievementDescription}>
+                  Keep learning daily to maintain your streak!
+                </Text>
+              </View>
+              <View style={styles.achievementCard}>
+                <View style={styles.achievementIcon}>
+                  <Text style={styles.achievementEmoji}>🏆</Text>
+                </View>
+                <Text style={styles.achievementLabel}>Rewards</Text>
+                <Text style={styles.achievementValue}>500 Points</Text>
+                <Text style={styles.achievementDescription}>
+                  Earn points by completing modules and quizzes
+                </Text>
+              </View>
+            </View>
+            <View style={styles.bottomSpacing} />
           </View>
-        </View>
-
-        {/* Bottom spacing for navigation */}
-        <View style={styles.bottomSpacing} />
-      </ScrollView>
+        }
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+      />
     </SafeAreaView>
   );
 }
@@ -166,7 +145,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background.secondary,
   },
   container: {
-    flex: 1,
+    flexGrow: 1,
     backgroundColor: colors.background.secondary,
   },
   header: {
@@ -244,6 +223,12 @@ const styles = StyleSheet.create({
     color: colors.text.primary,
     marginBottom: spacing.xs,
   },
+  moduleDescription: {
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+    marginBottom: spacing.sm,
+    lineHeight: typography.lineHeight.normal * typography.fontSize.sm,
+  },
   moduleCredits: {
     fontSize: typography.fontSize.sm,
     color: colors.text.secondary,
@@ -260,6 +245,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
+    backgroundColor: colors.primary[500],
     borderRadius: borderRadius.sm,
   },
   progressText: {
@@ -292,23 +278,35 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize['2xl'],
   },
   achievementLabel: {
-    fontSize: 14,
-    color: '#6b7280',
-    marginBottom: 4,
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+    marginBottom: spacing.xs,
   },
   achievementValue: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1f2937',
-    marginBottom: 8,
+    fontSize: typography.fontSize.xl,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    marginBottom: spacing.sm,
   },
   achievementDescription: {
-    fontSize: 12,
-    color: '#9ca3af',
+    fontSize: typography.fontSize.xs,
+    color: colors.text.secondary,
     textAlign: 'center',
-    lineHeight: 16,
+    lineHeight: typography.lineHeight.normal * typography.fontSize.xs,
   },
   bottomSpacing: {
     height: 100,
+  },
+  loadingText: {
+    fontSize: typography.fontSize.base,
+    color: colors.text.secondary,
+    textAlign: 'center',
+    marginBottom: spacing.lg,
+  },
+  errorText: {
+    fontSize: typography.fontSize.base,
+    color: colors.error,
+    textAlign: 'center',
+    marginBottom: spacing.lg,
   },
 });
