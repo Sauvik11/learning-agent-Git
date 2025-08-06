@@ -43,3 +43,11 @@ class UserCourse(db.Model):
     course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), primary_key=True)
     progress = db.Column(db.Float, default=0.0)
     enrollment_date = db.Column(db.DateTime, default=datetime.utcnow)
+    
+class UserModule(db.Model):
+    __tablename__ = 'user_modules'
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), primary_key=True)
+    course_id = db.Column(db.Integer, db.ForeignKey('courses.id'), primary_key=True)
+    module_id = db.Column(db.Integer, primary_key=True)
+    progress = db.Column(db.Float, default=0.0)
+    estimated_time = db.Column(db.String(50), nullable=True)  # e.g., "10 minutes"
