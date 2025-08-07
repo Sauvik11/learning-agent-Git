@@ -34,10 +34,16 @@ export default function ProfileScreen({ onResetOnboarding }) {
       <View style={styles.content}>
         {/* Profile Info */}
         <View style={styles.profileSection}>
-          <Image
-            source={{ uri: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face' }}
-            style={styles.profileImage}
-          />
+          {userProfile?.avatar?.image ?
+            <Image
+              source={{ uri: userProfile?.avatar?.image || 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face' }}
+              style={styles.profileImage}
+            /> :
+            <Image
+              source={require('../../assets/avatars/avatar-sportsman.png')}
+              style={styles.profileImage}
+            />
+          }
           <Text style={styles.userName}>{userProfile?.name || 'Student'}</Text>
           <Text style={styles.userEmail}>{userProfile?.email}</Text>
         </View>

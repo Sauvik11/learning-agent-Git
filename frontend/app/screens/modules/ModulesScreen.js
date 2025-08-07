@@ -1,88 +1,85 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { colors, typography, spacing, borderRadius, shadows } from '../../styles/designTokens';
 
-const modules = [
-  {
-    id: 1,
-    title: 'Intro to Economics',
-    credits: 20,
-    progress: 25,
-    image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=300&h=200&fit=crop',
-    color: '#4ECDC4',
-    description: 'Learn the fundamentals of economic principles and market dynamics.'
-  },
-  {
-    id: 2,
-    title: 'Marketing Dynamics',
-    credits: 20,
-    progress: 25,
-    image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=300&h=200&fit=crop',
-    color: '#45B7B8',
-    description: 'Explore modern marketing strategies and consumer behavior.'
-  },
-  {
-    id: 3,
-    title: 'Data Analytics',
-    credits: 20,
-    progress: 25,
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=300&h=200&fit=crop',
-    color: '#96CEB4',
-    description: 'Master data analysis techniques and statistical methods.'
-  },
-  {
-    id: 4,
-    title: 'Technology and Innovation',
-    credits: 20,
-    progress: 25,
-    image: 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=300&h=200&fit=crop',
-    color: '#FFEAA7',
-    description: 'Discover emerging technologies and innovation frameworks.'
-  }
-];
 
-export default function ModulesScreen({ onNavigateToClassroom }) {
-  const handleModulePress = (module) => {
-    console.log('Opening module:', module.title);
-    if (onNavigateToClassroom) {
-      onNavigateToClassroom();
+export default function ModulesScreen({ onNavigateToClassroom, onModulePress, userProfile }) {
+  const [courses, setCourses] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!userProfile?.id) {
+      setError('Please log in to view your courses.');
+      setIsLoading(false);
+      return;
+    }
+
+    const fetchCourses = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const res = await fetch(`http://127.0.0.1:5001/courses?user_id=${userProfile.id}`);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        setCourses(data);
+      } catch (err) {
+        console.error("Failed to fetch courses:", err);
+        setError("Failed to load courses. Please try again.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchCourses();
+  }, [userProfile?.id]);
+
+  const handleCoursePress = (course) => {
+    console.log('Opening course:', course.name);
+    if (onModulePress) {
+      onModulePress(course.id);
     }
   };
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
-        <Text style={styles.title}>All Modules</Text>
-        <Text style={styles.subtitle}>Continue your learning journey</Text>
+        <Text style={styles.title}>Modules</Text>
+        <Text style={styles.subtitle}>Manage your learning preferences</Text>
+        {isLoading && (
+          <Text style={styles.loadingText}>Loading courses...</Text>
+        )}
+        {error && (
+          <Text style={styles.errorText}>{error}</Text>
+        )}
       </View>
 
-      <View style={styles.modulesContainer}>
-        {modules.map((module) => (
+      <View style={styles.modulesContainer} accessible={true} accessibilityLabel="Modules">
+        {courses.map((item, index) => (
           <TouchableOpacity
-            key={module.id}
             style={styles.moduleCard}
-            onPress={() => handleModulePress(module)}
+            onPress={() => handleCoursePress(item)}
             activeOpacity={0.8}
+            accessibilityLabel={`Open ${item.name} module, ${item.progress}% complete`}
           >
             <Image
-              source={{ uri: module.image }}
+              source={{ uri: `http://127.0.0.1:5001/${item.thumbnail_url}` }}
               style={styles.moduleImage}
+              defaultSource={{ uri: 'https://via.placeholder.com/300x120' }}
             />
             <View style={styles.moduleContent}>
-              <Text style={styles.moduleTitle}>{module.title}</Text>
-              <Text style={styles.moduleDescription}>{module.description}</Text>
-              <Text style={styles.moduleCredits}>{module.credits} credits</Text>
-
+              <Text style={styles.moduleTitle}>{item.name}</Text>
+              <Text style={styles.moduleDescription} numberOfLines={2}>
+                {item.description || 'No description available'}
+              </Text>
+              <Text style={styles.moduleCredits}>{item.credits} credits</Text>
               <View style={styles.progressContainer}>
                 <View style={styles.progressBar}>
                   <View
-                    style={[
-                      styles.progressFill,
-                      { width: `${module.progress}%`, backgroundColor: module.color }
-                    ]}
+                    style={[styles.progressFill, { width: `${item.progress}%` }]}
                   />
                 </View>
-                <Text style={styles.progressText}>{module.progress}% Complete</Text>
+                <Text style={styles.progressText}>{Math.round(item.progress)}% Complete</Text>
               </View>
             </View>
           </TouchableOpacity>
@@ -95,8 +92,12 @@ export default function ModulesScreen({ onNavigateToClassroom }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
+    backgroundColor: colors.background.secondary,
+  },
+  container: {
+    flexGrow: 1,
     backgroundColor: colors.background.secondary,
   },
   header: {
@@ -120,13 +121,59 @@ const styles = StyleSheet.create({
     color: colors.text.secondary,
     textAlign: 'center',
   },
+  profileSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+  },
   modulesContainer: {
+    paddingVertical: spacing['2xl'],
+  },
+  profileImage: {
+    width: 50,
+    height: 50,
+    borderRadius: borderRadius.full,
+    marginRight: spacing.md,
+  },
+  profileInfo: {
+    flex: 1,
+  },
+  welcomeText: {
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+    marginBottom: spacing.xs / 2,
+  },
+  userName: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+  },
+  tutorType: {
+    fontSize: typography.fontSize.xs,
+    color: colors.primary[500],
+    fontWeight: typography.fontWeight.medium,
+    marginTop: spacing.xs / 2,
+  },
+  modulesTitle: {
+    fontSize: typography.fontSize['3xl'],
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    textAlign: 'center',
+  },
+  section: {
     padding: spacing['2xl'],
+  },
+  sectionTitle: {
+    fontSize: typography.fontSize.xl,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    marginBottom: spacing.lg,
   },
   moduleCard: {
     backgroundColor: colors.background.primary,
     borderRadius: borderRadius.xl,
     marginBottom: spacing.lg,
+    marginHorizontal: spacing.lg,
     ...shadows.md,
     overflow: 'hidden',
   },
@@ -142,7 +189,7 @@ const styles = StyleSheet.create({
     fontSize: typography.fontSize.lg,
     fontWeight: typography.fontWeight.bold,
     color: colors.text.primary,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
   moduleDescription: {
     fontSize: typography.fontSize.sm,
@@ -166,14 +213,68 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
+    backgroundColor: colors.primary[500],
     borderRadius: borderRadius.sm,
   },
   progressText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#374151',
+    fontSize: typography.fontSize.xs,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.text.secondary,
+  },
+  achievementsContainer: {
+    flexDirection: 'row',
+    gap: spacing.lg,
+  },
+  achievementCard: {
+    flex: 1,
+    backgroundColor: colors.background.primary,
+    borderRadius: borderRadius.xl,
+    padding: spacing.xl,
+    alignItems: 'center',
+    ...shadows.md,
+  },
+  achievementIcon: {
+    width: 60,
+    height: 60,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.primary[50],
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
+  achievementEmoji: {
+    fontSize: typography.fontSize['2xl'],
+  },
+  achievementLabel: {
+    fontSize: typography.fontSize.sm,
+    color: colors.text.secondary,
+    marginBottom: spacing.xs,
+  },
+  achievementValue: {
+    fontSize: typography.fontSize.xl,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text.primary,
+    marginBottom: spacing.sm,
+  },
+  achievementDescription: {
+    fontSize: typography.fontSize.xs,
+    color: colors.text.secondary,
+    textAlign: 'center',
+    lineHeight: typography.lineHeight.normal * typography.fontSize.xs,
   },
   bottomSpacing: {
     height: 100,
+  },
+  loadingText: {
+    fontSize: typography.fontSize.base,
+    color: colors.text.secondary,
+    textAlign: 'center',
+    marginBottom: spacing.lg,
+  },
+  errorText: {
+    fontSize: typography.fontSize.base,
+    color: colors.error,
+    textAlign: 'center',
+    marginBottom: spacing.lg,
   },
 });

@@ -169,7 +169,7 @@ def get_profile():
 
     # Check onboarding completion based on required fields
     onboarding_completed = bool(
-        user.learning_style and
+        user.interests and
         user.language_code and
         user.tutor_type
     )
@@ -219,7 +219,6 @@ def admin_view_users():
             # Check onboarding completion
             onboarding_completed = bool(
                 user.interests and
-                user.learning_style and
                 user.language_code and
                 user.tutor_type
             )
