@@ -5,6 +5,7 @@ import authService from './app/services/authService';
 import AuthScreen from './app/screens/auth/AuthScreen';
 import OnboardingScreen from './app/screens/onboarding/OnboardingScreen';
 import DashboardScreen from './app/screens/dashboard/DashboardScreen';
+import LessonDetailScreen from './app/screens/lessons/LessonDetailScreen';
 import ModulesScreen from './app/screens/modules/ModulesScreen';
 import ClassroomScreen from './app/screens/ClassroomScreen';
 import ProfileScreen from './app/screens/profile/ProfileScreen';
@@ -113,7 +114,12 @@ export default function App() {
   // Navigation handlers
   const handleCoursePress = (courseId) => {
     setSelectedCourseId(courseId);
-    setActiveTab('modules');
+    setActiveTab('lessons');
+  };
+
+  const handleBackToDashboard = () => {
+    setSelectedCourseId(null);
+    setActiveTab('dashboard');
   };
 
   const handleNavigateToClassroom = () => {
@@ -124,8 +130,10 @@ export default function App() {
     switch (activeTab) {
       case 'dashboard':
         return <DashboardScreen userProfile={userProfile} onNavigateToClassroom={handleNavigateToClassroom} onCoursePress={handleCoursePress} />;
+      case 'lessons':
+        return <LessonDetailScreen courseId={selectedCourseId} onNavigateToClassroom={handleNavigateToClassroom} onGoBack={handleBackToDashboard} />;
       case 'modules':
-        return <ModulesScreen onNavigateToClassroom={handleNavigateToClassroom} selectedCourseId={selectedCourseId} />;
+        return <ModulesScreen userProfile={userProfile} onNavigateToClassroom={handleNavigateToClassroom} onModulePress={handleCoursePress} />;
       case 'classroom':
         return <ClassroomScreen userProfile={userProfile} />;
       case 'profile':

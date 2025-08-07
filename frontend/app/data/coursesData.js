@@ -4,7 +4,7 @@ export const coursesData = [
     id: 1,
     title: 'Business Fundamentals',
     description: 'Master the core principles of business and economics',
-    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=200&fit=crop',
+    image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=300&h=200&fit=crop',
     color: '#4ECDC4',
     totalModules: 4,
     completedModules: 1,
@@ -22,11 +22,12 @@ export const coursesData = [
         lessons: [
           {
             id: 1,
-            title: 'Economic Basics',
-            duration: '25 Min',
-            progress: 100,
-            status: 'complete',
-            icon: '📊'
+            title: 'Econ Basics',
+            duration: '15 Min',
+            progress: 25,
+            status: 'incomplete',
+            icon: '📊',
+            image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=300&h=200&fit=crop'
           },
           {
             id: 2,
@@ -34,7 +35,8 @@ export const coursesData = [
             duration: '25 Min',
             progress: 0,
             status: 'incomplete',
-            icon: '🤔'
+            icon: '🤔',
+            image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=200&fit=crop'
           },
           {
             id: 3,
@@ -42,7 +44,8 @@ export const coursesData = [
             duration: '35 Min',
             progress: 0,
             status: 'incomplete',
-            icon: '🏪'
+            icon: '🏪',
+            image: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=300&h=200&fit=crop'
           },
           {
             id: 4,
@@ -50,7 +53,8 @@ export const coursesData = [
             duration: '25 Min',
             progress: 0,
             status: 'incomplete',
-            icon: '⚔️'
+            icon: '⚔️',
+            image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=300&h=200&fit=crop'
           }
         ]
       },

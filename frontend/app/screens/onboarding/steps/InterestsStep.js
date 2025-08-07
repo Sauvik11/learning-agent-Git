@@ -10,7 +10,7 @@ const INTERESTS = [
 ];
 
 export default function InterestsStep({ userData, onNext, onBack, canGoBack, navigation }) {
-  const [selectedInterests, setSelectedInterests] = useState(userData.interests || []);
+  const [selectedInterests, setSelectedInterests] = useState(userData.interests?.split(',') || []);
 
   const handleInterestToggle = (interest) => {
     setSelectedInterests(prev => {
@@ -18,13 +18,13 @@ export default function InterestsStep({ userData, onNext, onBack, canGoBack, nav
       if (isSelected) {
         return prev.filter(item => item.id !== interest.id);
       } else {
-        return [interest];
+        return [...prev, interest];
       }
     });
   };
 
-  const handleContinue = () => {
-    onNext({ interests: selectedInterests?.[0]?.id });
+  const handleContinue = (isSkip) => {
+    onNext({ interests: isSkip ? "general" : selectedInterests?.map(item => item.id).join(',') });
   };
 
   const isInterestSelected = (interestId) => {
@@ -76,6 +76,13 @@ export default function InterestsStep({ userData, onNext, onBack, canGoBack, nav
             style={styles.backButton}
           />
         )}
+
+        <Button
+          title="Skip"
+          onPress={() => handleContinue(true)}
+          variant="secondary"
+          style={styles.skipButton}
+        />
         <Button
           title="Continue"
           onPress={handleContinue}

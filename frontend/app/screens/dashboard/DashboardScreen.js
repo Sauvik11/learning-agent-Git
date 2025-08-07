@@ -41,6 +41,7 @@ export default function DashboardScreen({ navigation, userProfile, onCoursePress
   };
 
   const renderCourse = ({ item }) => (
+
     <TouchableOpacity
       style={styles.moduleCard}
       onPress={() => handleCoursePress(item)}
@@ -48,7 +49,7 @@ export default function DashboardScreen({ navigation, userProfile, onCoursePress
       accessibilityLabel={`Open ${item.name} course, ${item.progress}% complete`}
     >
       <Image
-        source={{ uri: `http://127.0.0.1:5001${item.thumbnail_url}` }}
+        source={{ uri: `http://127.0.0.1:5001/${item.thumbnail_url}` }}
         style={styles.moduleImage}
         defaultSource={{ uri: 'https://via.placeholder.com/300x120' }}
       />
@@ -69,6 +70,7 @@ export default function DashboardScreen({ navigation, userProfile, onCoursePress
       </View>
     </TouchableOpacity>
   );
+  console.log('Courses:', courses);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -96,7 +98,6 @@ export default function DashboardScreen({ navigation, userProfile, onCoursePress
                   )}
                 </View>
               </View>
-              <Text style={styles.dashboardTitle}>Your Courses</Text>
             </View>
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>My Modules</Text>
@@ -211,6 +212,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background.primary,
     borderRadius: borderRadius.xl,
     marginBottom: spacing.lg,
+    marginHorizontal: spacing.lg,
     ...shadows.md,
     overflow: 'hidden',
   },

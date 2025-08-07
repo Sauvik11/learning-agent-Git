@@ -13,7 +13,7 @@ export const colors = {
     800: '#115e59',
     900: '#134e4a',
   },
-  
+
   // Secondary Colors
   secondary: {
     50: '#f8fafc',
@@ -27,7 +27,7 @@ export const colors = {
     800: '#1e293b',
     900: '#0f172a',
   },
-  
+
   // Accent Colors
   accent: {
     blue: '#3b82f6',
@@ -37,13 +37,13 @@ export const colors = {
     yellow: '#f59e0b',
     red: '#ef4444',
   },
-  
+
   // Semantic Colors
   success: '#10b981',
   warning: '#f59e0b',
   error: '#ef4444',
   info: '#3b82f6',
-  
+
   // Text Colors
   text: {
     primary: '#1f2937',
@@ -51,7 +51,7 @@ export const colors = {
     tertiary: '#9ca3af',
     inverse: '#ffffff',
   },
-  
+
   // Background Colors
   background: {
     primary: '#ffffff',
@@ -60,7 +60,7 @@ export const colors = {
     dark: '#0f172a',
     overlay: 'rgba(0, 0, 0, 0.5)',
   },
-  
+
   // Border Colors
   border: {
     light: '#e5e7eb',
@@ -73,7 +73,7 @@ export const typography = {
   fontFamily: {
     primary: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
   },
-  
+
   fontSize: {
     xs: 12,
     sm: 14,
@@ -84,14 +84,14 @@ export const typography = {
     '3xl': 30,
     '4xl': 36,
   },
-  
+
   fontWeight: {
     normal: '400',
     medium: '500',
     semibold: '600',
     bold: '700',
   },
-  
+
   lineHeight: {
     tight: 1.25,
     normal: 1.5,
@@ -110,6 +110,7 @@ export const spacing = {
   '4xl': 40,
   '5xl': 48,
   '6xl': 64,
+  '7xl': 96,
 };
 
 export const borderRadius = {
@@ -169,7 +170,7 @@ export const components = {
     padding: spacing.lg,
     ...shadows.md,
   },
-  
+
   button: {
     primary: {
       backgroundColor: colors.primary[500],
@@ -187,7 +188,7 @@ export const components = {
       borderColor: colors.border.light,
     },
   },
-  
+
   input: {
     backgroundColor: colors.background.primary,
     borderRadius: borderRadius.lg,
@@ -197,7 +198,7 @@ export const components = {
     borderColor: colors.border.light,
     fontSize: typography.fontSize.base,
   },
-  
+
   header: {
     backgroundColor: colors.background.primary,
     paddingTop: spacing['6xl'],
